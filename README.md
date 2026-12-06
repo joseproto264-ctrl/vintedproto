@@ -5,6 +5,7 @@ A satisfying slime ASMR simulator in one HTML file. Open `index.html` in a brows
 - **7 ASMR slime types**, each with its own look, physics and sound: Glossy (clicky), Clear (bubbly), Crunchy, Butter, Fluffy, Icee (turns cloudy as you play), Jelly
 - **Pressure-sensitive**: light taps barely dent it; pressing hard sinks deep, pops trapped air bubbles, cracks wax and crunches beads. Lifting off after a hard press pulls a sticky peak up with a suction pop. Uses real pressure on force/pen screens, finger contact size on phones, hold time everywhere, Shift on a keyboard
 - **Multi-touch**: squish with several fingers at once
+- **Face slime**: take a selfie or choose a photo and it becomes the slime surface; poke it and drag to smear your face (the photo never leaves the device)
 - **Trapped air**: visible bubbles you can pop; dragging folds new air in
 - **Thick slime** that holds dents instead of rippling like liquid; new slimes start clean with no bubbles
 - **Add-ons**: pour wax (sets into one sheet, then cracks unevenly outward from where you press), foam beads, glitter, sprinkles, fishbowl beads, charms
