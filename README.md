@@ -11,8 +11,9 @@ A satisfying slime ASMR simulator in one HTML file. Open `index.html` in a brows
 - **Auto ASMR**: a hands-free ghost finger plays with the slime
 - All sounds are synthesised live with Web Audio (continuous stretch noise + clicks, pops, crunches, fizz, squelches, suction)
 
-## Butter ASMR tab
+## Other tabs
 
-- Slice a butter block (cut down through it top to bottom and pats fall off)
-- Load the knife and spread it on toast with knife ridges, or drag a pat onto the toast to melt it
-- Cold (cracks, crumbs, clumps), Soft (silky), Whipped (fluffy peaks); five flavours; white or brown toast
+- **Butter squishy**: a stick-of-butter squishy toy. Slow rise, soft squeeze or crunchy (beads). Squeeze it through its crinkly plastic wrapper, unwrap it, dip it in wax (5 colours), press hard to crack the shell unevenly and press again to peel pieces off
+- **Toast**: slice a butter block and spread it on toast (cold, soft, whipped)
+- **Kinetic sand**: slice a layered sand block; slices tip over to show the layers; press a slice to crush it into sand
+- **Bubble wrap**: press and hold bubbles to pop them, with a popped counter
