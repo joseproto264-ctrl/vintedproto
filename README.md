@@ -18,3 +18,14 @@ A satisfying slime ASMR simulator in one HTML file. Open `index.html` in a brows
 - **Toast**: slice a butter block and spread it on toast (cold, soft, whipped)
 - **Kinetic sand**: slice a layered sand block; slices tip over to show the layers; press a slice to crush it into sand
 - **Bubble wrap**: press and hold bubbles to pop them, with a popped counter
+
+## For little kids (Slime tab)
+
+- **Make a slime**: a picture-led recipe: pour glue, pick colours, shake in glitter, stir it with your finger, ta-da with confetti
+- **Surprise!**: random colour, texture and toppings
+- **Silly face**: swirl, tall, squash, bulge and wobbly funhouse effects on a face slime; **Sparkle hair**; **Photo stickers** (a teddy or pet photo becomes a charm)
+- **Slime friend**: a cute face that looks at your finger and reacts with giggles, boings, oofs and wheees (sound effects only, no words)
+- **Glow party**: glowing slime in the dark with floating lights and a soft music-box tune
+- **Stickers**: 15 stickers to earn across all tabs, kept in a sticker book
+- **My slimes**: save pictures of creations (press and hold to save to photos)
+- Picture icons on the buttons so kids who can't read yet can play
