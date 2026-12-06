@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .vol{display:flex;align-items:center;gap:10px}
 .vol input{flex:1;accent-color:var(--acc);height:44px}
 small{color:var(--soft);font-size:13px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.fig{max-height:none;max-width:640px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.fig{max-height:none;width:min(100%,50vh,640px);position:sticky;top:6px;z-index:3;box-shadow:0 10px 24px -12px rgba(120,20,80,.55)}.hint{font-size:13px;bottom:10px}}
 @media(prefers-reduced-motion:reduce){.hint{transition:none}}
 </style>
 </head>
@@ -133,8 +133,9 @@ function blip(t,f,dur,g,up=1.6){
   const ga=ac.createGain();ga.gain.setValueAtTime(0,t);ga.gain.linearRampToValueAtTime(g,t+.003);ga.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(ga).connect(master);o.start(t);o.stop(t+dur+.02);
 }
+function buzz(kind,k){try{if(!navigator.vibrate)return;const ms={squish:12+k*18,crunch:[8,20,8,20,10],pop:15}[kind];if(ms)navigator.vibrate(ms)}catch(e){}}
 function sfx(kind,k=1){
-  if(!ac||st.muted)return;const t=ac.currentTime+.005,tx=TEX[st.tex];
+  buzz(kind,k);if(!ac||st.muted)return;const t=ac.currentTime+.005,tx=TEX[st.tex];
   if(kind==='squish'){
     const wet=tx.fluff?.4:tx.gloss>.5?1:.6;
     nz(t,.1+.18*k,'bandpass',220+R()*380+k*260,1.3,.12+.3*k,.7+R()*.5);
