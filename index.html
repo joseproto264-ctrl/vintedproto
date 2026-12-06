@@ -1258,6 +1258,7 @@ function storyStir(gx,gy,r,moved){
 let gal=[];try{gal=JSON.parse(localStorage.getItem('emma-gallery')||'[]')}catch(e){}
 gal=Array.isArray(gal)?gal.filter(g=>typeof g==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(g)).slice(0,8):[];
 function drawGal(){$('gal').innerHTML=gal.length?gal.map((g,i)=>`<button class="thumb" data-gi="${i}" aria-label="Open saved slime ${i+1}"><img src="${g}" alt=""></button>`).join(''):'<small>No pictures yet.</small>'}
+try{if(window.self!==window.top)$('vdl').hidden=true}catch(e){$('vdl').hidden=true}
 function openPic(i){if(!gal[i])return;$('vimg').src=gal[i];$('vdl').href=gal[i];$('viewer').dataset.i=i;$('viewer').hidden=false}
 $('saveBtn').addEventListener('click',()=>{
   audio();sfx('shutter');const c=document.createElement('canvas');c.width=c.height=480;const x=c.getContext('2d');x.fillStyle=glow?'#120a24':'#ffe9f2';x.fillRect(0,0,480,480);x.drawImage(cv,0,0,480,480);
