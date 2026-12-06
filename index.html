@@ -117,6 +117,9 @@ button,label,a,.btn,.fig,canvas{touch-action:manipulation;-webkit-tap-highlight-
 .pl .sw2{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 5px rgba(0,0,0,.15)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.acts .btn{padding:8px 12px;font-size:14px}
 .acts .cdot{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.ph{grid-column:1/-1;margin:6px 2px 0;font:600 14px Fredoka,sans-serif;opacity:.75}
+.pl .sw2{position:relative}.pl .dot{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#b8aab5;border:2px solid #fff}.pl .dot.g{background:#2ecc71}
+.pl.offl{opacity:.6}
 #amsg{position:sticky;top:-2px;z-index:3;font-weight:700;color:#fff;background:var(--acc);border-radius:12px;text-align:center}#amsg:not(:empty){padding:8px}
 .modal.adm{z-index:40}
 .adm .mbox>.row{position:sticky;bottom:-2px;background:inherit;padding:8px 0}
@@ -208,12 +211,14 @@ button,label,a,.btn,.fig,canvas{touch-action:manipulation;-webkit-tap-highlight-
 <div class="modal adm" id="admin" hidden><div class="mbox">
   <div id="akeys"><h2>Admin code</h2><div class="dots" id="adots"><i></i><i></i><i></i><i></i></div>
     <div class="keys" id="keypad"></div><p id="aerr" style="text-align:center;min-height:20px"></p></div>
-  <div id="apanel" hidden><h2>Admin panel</h2><p><span id="acount">0</span> playing now. Pick a player (or Everyone), then send a surprise.</p>
+  <div id="apanel" hidden><h2>Admin panel</h2><p><span id="acount">0</span> playing now. Pick a player, then send a surprise. Offline players get it the next time they play.</p>
     <div id="amsg"></div><div class="plist" id="plist"></div>
     <h3>Slime colour</h3><div class="acts" id="aColor"></div>
     <h3>Slime type</h3><div class="acts" id="aTex"></div>
     <h3>Add-ons</h3><div class="acts" id="aAdd"></div>
     <h3>Face photo</h3><div class="acts" id="aFx"></div>
+    <h3>Send a photo</h3><div class="acts"><label class="btn" for="aPhoto" data-ic="photo">Choose photo</label><input type="file" accept="image/*" id="aPhoto" hidden>
+      <label class="btn" for="aPhotoCam" data-ic="camera">Take photo</label><input type="file" accept="image/*" capture="user" id="aPhotoCam" hidden></div>
     <h3>Party</h3><div class="acts" id="aParty"></div>
     <h3>Sounds</h3><div class="acts" id="aSound"></div>
     <h3>Give a sticker</h3><div class="acts" id="aStk"></div>
@@ -430,16 +435,18 @@ function wobble(a){for(let i=0;i<N;i++)if(mask[i])v[i]+=tex[i]*a*.06}
 let faceOn=false;const falb=new Float32Array(N*3),fsnap=new Float32Array(N*3);
 function loadFace(file){
   if(!file)return;const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{
+  im.onload=()=>{URL.revokeObjectURL(url);faceFromImg(im)};
+  im.onerror=()=>URL.revokeObjectURL(url);im.src=url;
+}
+function faceFromImg(im){{
     const c=document.createElement('canvas');c.width=c.height=G;const x=c.getContext('2d'),s=Math.min(im.width,im.height);
-    x.drawImage(im,(im.width-s)/2,(im.height-s)*.35,s,s,0,0,G,G);URL.revokeObjectURL(url);
+    x.drawImage(im,(im.width-s)/2,(im.height-s)*.35,s,s,0,0,G,G);
     const d=x.getImageData(0,0,G,G).data;
     for(let i=0;i<N;i++){let r=d[i*4],g=d[i*4+1],b=d[i*4+2];const l=(r+g+b)/3;
       r=l+(r-l)*1.35;g=l+(g-l)*1.35;b=l+(b-l)*1.35;                       // juicier colours
       falb[i*3]=clamp(r*.85+rgb[0]*.15,0,255);falb[i*3+1]=clamp(g*.85+rgb[1]*.15,0,255);falb[i*3+2]=clamp(b*.85+rgb[2]*.15,0,255)}
     faceOn=true;$('faceOff').hidden=false;$('sillyRow').hidden=false;award('face');h.fill(0);v.fill(0);wobble(8);sfx('squelch',1);setTimeout(()=>sfx('suck',.8),250);
-  };
-  im.onerror=()=>URL.revokeObjectURL(url);im.src=url;
+  }
 }
 for(const id of['faceCam','facePick'])$(id).addEventListener('change',e=>{audio();loadFace(e.target.files[0]);e.target.value=''});
 $('faceOff').addEventListener('click',()=>{faceOn=false;$('faceOff').hidden=true;$('sillyRow').hidden=true;wobble(5);sfx('squelch',.7)});
@@ -1062,10 +1069,12 @@ function drawQWax(c){
 }
 function loadSqFace(file){
   if(!file)return;const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
-    x.drawImage(im,(im.width-m)/2,(im.height-m)*.35,m,m,0,0,256,256);URL.revokeObjectURL(url);
-    qFace=c;$('sqFaceOff').hidden=false;sqAlbedo();award('face');$('sqhint').classList.remove('off');sfx('creak',1);setTimeout(()=>sfx('boing',.7),200)};
+  im.onload=()=>{URL.revokeObjectURL(url);sqFaceFromImg(im)};
   im.onerror=()=>URL.revokeObjectURL(url);im.src=url;
+}
+function sqFaceFromImg(im){{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-m)/2,(im.height-m)*.35,m,m,0,0,256,256);
+    qFace=c;$('sqFaceOff').hidden=false;sqAlbedo();award('face');$('sqhint').classList.remove('off');sfx('creak',1);setTimeout(()=>sfx('boing',.7),200)}
 }
 for(const id of['sqCam','sqPick'])$(id).addEventListener('change',e=>{unlockAudio();loadSqFace(e.target.files[0]);e.target.value=''});
 $('sqFaceOff').addEventListener('click',()=>{qFace=null;$('sqFaceOff').hidden=true;sqAlbedo();sfx('pop',.6)});
@@ -1403,6 +1412,7 @@ function applyCmd(c){
   else if(k==='fx'){if(v==='off'){if(faceOn)$('faceOff').click()}else if(faceOn){fx.t=v;fx.a=1;sfx(v);wobble(3)}else{sfx(v);wobble(6)}}
   else if(k==='party'){if(v==='confetti'){confetti();sfx('yay',.7)}else if(v==='glow'){if(!glow)$('glowBtn').click()}else if(v==='friend'){if(!friend)$('friendBtn').click()}
     else if(v==='wobble'){wobble(14);sfx('boing',.8)}else if(v==='surprise')$('surpBtn').click()}
+  else if(k==='photo'&&/^data:image\/jpeg;base64,/.test(v)){const im=new Image();im.onload=()=>{faceFromImg(im);sqFaceFromImg(im)};im.src=v}
   else if(k==='sound')sfx(v,.9);
   else if(k==='sticker'){if(st.stk[v])sfx('yay',.7);else award(v)}
 }
@@ -1430,11 +1440,16 @@ $('keypad').addEventListener('click',async e=>{const b=e.target.closest('[data-n
       $('aerr').textContent=err==='wrong'?'Wrong code':err==='wait'?'Too many tries. Wait 15 minutes.':err==='no-code'?'Add ADMIN_CODE in Vercel settings first.':'Database not connected yet.';}
     dots()}});
 const TABI={slime:'slime',squishy:'butter',toast:'toast',sand:'sand',wrap:'wrap'};
+function ago(ms){const m=ms/60000|0;return m<1?'just now':m<60?m+' min ago':m<1440?(m/60|0)+' h ago':(m/1440|0)+' days ago'}
 async function admList(){
-  try{const d=await adm('list');const ps=d.players||[];$('acount').textContent=ps.length;
+  try{const d=await adm('list');const ps=(d.players||[]).sort((a,b)=>(b.online-a.online)||(b.seen-a.seen));admList.ps=ps;
+    const on=ps.filter(p=>p.online),off=ps.filter(p=>!p.online);$('acount').textContent=on.length;
     if(aSel!=='all'&&!ps.some(p=>p.id===aSel))aSel='all';
-    $('plist').innerHTML=`<button class="pl${aSel==='all'?' on':''}" data-p="all"><span class="sw2" style="background:conic-gradient(#ff8fc7,#b9a2ff,#79c7ff,#7fe3c4,#ffe36e,#ff8fc7)"></span><span><b>Everyone</b><small>${ps.length} online</small></span></button>`+
-      ps.map(p=>`<button class="pl${aSel===p.id?' on':''}" data-p="${p.id}"><span class="sw2" style="background:${p.color}"></span><span><b>${p.name.replace(/[<>&"]/g,'')}${p.id===me.id?' (you)':''}</b><small>${icon(TABI[p.tab]||'slime')} ${p.tex.replace(/[<>&"]/g,'')}${p.face?' · face':''} · ${p.stk} stickers</small></span></button>`).join('');
+    const esc=t=>String(t).replace(/[<>&"]/g,'');
+    const card=p=>`<button class="pl${aSel===p.id?' on':''}${p.online?'':' offl'}" data-p="${p.id}"><span class="sw2" style="background:${p.color}"><i class="dot ${p.online?'g':''}"></i></span><span><b>${esc(p.name)}${p.id===me.id?' (you)':''}</b><small>${p.online?`${icon(TABI[p.tab]||'slime')} ${esc(p.tex)}${p.face?' · face':''}`:'Last seen '+ago(d.now-p.seen)} · ${p.stk} stickers</small></span></button>`;
+    $('plist').innerHTML=`<button class="pl${aSel==='all'?' on':''}" data-p="all"><span class="sw2" style="background:conic-gradient(#ff8fc7,#b9a2ff,#79c7ff,#7fe3c4,#ffe36e,#ff8fc7)"></span><span><b>Everyone online</b><small>${on.length} online</small></span></button>`+
+      `<h4 class="ph">Online (${on.length})</h4>`+(on.map(card).join('')||'<small class="ph">Nobody right now</small>')+
+      (off.length?`<h4 class="ph">Offline (${off.length})</h4>`+off.map(card).join(''):'');
   }catch(e){if(e==='wrong'){aCode='';sessionStorage.removeItem('emma-admin');admShow(false)}}
 }
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;aSel=b.dataset.p;$('plist').querySelectorAll('.pl').forEach(x=>x.classList.toggle('on',x===b))});
@@ -1447,9 +1462,16 @@ $('aParty').innerHTML=mk('party',[['confetti','Confetti'],['glow','Glow party'],
 $('aSound').innerHTML=mk('sound',[['boing','Boing'],['giggle','Giggle'],['squelch','Squelch'],['yay','Yay'],['oof','Oof'],['wee','Wee'],['pop','Pop']]);
 $('aStk').innerHTML=mk('sticker',STK.map(x=>[x.id,x.n]));
 $('apanel').addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b)return;
-  try{const d=await adm('send',{to:aSel,cmd:{k:b.dataset.k,v:b.dataset.v}});$('amsg').textContent=`Sent to ${d.sent} ${d.sent===1?'player':'players'}!`}
+  admSend({k:b.dataset.k,v:b.dataset.v})});
+async function admSend(cmd){
+  try{const d=await adm('send',{to:aSel,cmd});const one=aSel!=='all'&&!(admList.ps||[]).find(p=>p.id===aSel&&p.online);
+    $('amsg').textContent=d.sent?(one?'Sent! They get it next time they play.':`Sent to ${d.sent} ${d.sent===1?'player':'players'}!`):'Nobody is online right now.'}
   catch(err){$('amsg').textContent='Could not send.'}
-  clearTimeout(adm.t);adm.t=setTimeout(()=>$('amsg').textContent='',2500)});
+  clearTimeout(adm.t);adm.t=setTimeout(()=>$('amsg').textContent='',3000)}
+for(const id of['aPhoto','aPhotoCam'])$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);
+    const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-m)/2,(im.height-m)*.35,m,m,0,0,256,256);admSend({k:'photo',v:c.toDataURL('image/jpeg',.8)})};im.src=url});
 $('admBtn').addEventListener('click',()=>{$('admin').hidden=false;aTyped='';dots();$('aerr').textContent='';admShow(!!aCode)});
 $('admClose').addEventListener('click',()=>{$('admin').hidden=true;clearInterval(aTimer)});
 $('admLock').addEventListener('click',()=>{aCode='';sessionStorage.removeItem('emma-admin');admShow(false)});

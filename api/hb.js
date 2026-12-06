@@ -11,9 +11,9 @@ module.exports = async (req, res) => {
   try {
     const now = Date.now(), q = 'cmd:' + b.id;
     const [, , , cmds] = await pipe([
-      ['SET', 'p:' + b.id, JSON.stringify(info), 'EX', '40'],
+      ['SET', 'p:' + b.id, JSON.stringify(info), 'EX', '2592000'],  // remembered for 30 days
       ['ZADD', 'players', String(now), b.id],
-      ['ZREMRANGEBYSCORE', 'players', '0', String(now - 60000)],
+      ['ZREMRANGEBYSCORE', 'players', '0', String(now - 2592000000)],
       ['LRANGE', q, '0', '-1'],
       ['DEL', q],
     ]);

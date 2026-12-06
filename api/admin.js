@@ -7,6 +7,7 @@ const OK = {
   fx: ['swirl', 'tall', 'squash', 'wobbly', 'bulge', 'off'],
   party: ['confetti', 'glow', 'friend', 'wobble', 'surprise'],
   sound: ['boing', 'giggle', 'squelch', 'yay', 'oof', 'wee', 'pop'],
+  photo: { test: v => typeof v === 'string' && v.length < 80000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) },
   sticker: ['poke', 'hard', 'wax', 'face', 'silly', 'story', 'surprise', 'friend', 'glow', 'pop20', 'squishy', 'sand', 'toast', 'tabs', 'save'],
 };
 module.exports = async (req, res) => {
@@ -25,20 +26,26 @@ module.exports = async (req, res) => {
     }
     if (b.action === 'list') {
       const now = Date.now();
-      const [, ids] = await pipe([['ZREMRANGEBYSCORE', 'players', '0', String(now - 60000)], ['ZRANGEBYSCORE', 'players', String(now - 40000), '+inf']]);
-      if (!ids || !ids.length) return res.json({ players: [] });
+      // everyone seen in the last 30 days, most recent first; online = seen in the last 15 seconds
+      const [, flat] = await pipe([['ZREMRANGEBYSCORE', 'players', '0', String(now - 2592000000)], ['ZRANGE', 'players', '0', '99', 'REV', 'WITHSCORES']]);
+      const ids = [], seen = {};
+      for (let i = 0; i < (flat || []).length; i += 2) { ids.push(flat[i]); seen[flat[i]] = +flat[i + 1]; }
+      if (!ids.length) return res.json({ players: [], now });
       const [vals] = await pipe([['MGET', ...ids.map(i => 'p:' + i)]]);
-      return res.json({ players: vals.filter(Boolean).map(v => JSON.parse(v)) });
+      const players = vals.map(v => { try { return JSON.parse(v) } catch { return null } }).filter(Boolean)
+        .map(p => ({ ...p, seen: seen[p.id], online: now - seen[p.id] < 15000 }));
+      return res.json({ players, now });
     }
     if (b.action === 'send') {
       const c = b.cmd || {};
-      if (!OK[c.k] || !OK[c.k].includes(c.v)) return res.status(400).json({ error: 'bad cmd' });
+      const ok = OK[c.k] && (Array.isArray(OK[c.k]) ? OK[c.k].includes(c.v) : OK[c.k].test(c.v));
+      if (!ok) return res.status(400).json({ error: 'bad cmd' });
       let to = b.to;
-      if (to === 'all') { const now = Date.now(); to = await pipe([['ZRANGEBYSCORE', 'players', String(now - 40000), '+inf']]).then(r => r[0] || []); }
+      if (to === 'all') { const now = Date.now(); to = await pipe([['ZRANGEBYSCORE', 'players', String(now - 15000), '+inf']]).then(r => r[0] || []); }
       else to = [to];
       to = to.filter(i => ID.test(i)).slice(0, 200);
       const msg = JSON.stringify({ k: c.k, v: c.v });
-      if (to.length) await pipe(to.flatMap(i => [['RPUSH', 'cmd:' + i, msg], ['LTRIM', 'cmd:' + i, '-10', '-1'], ['EXPIRE', 'cmd:' + i, '60']]));
+      if (to.length) await pipe(to.flatMap(i => [['RPUSH', 'cmd:' + i, msg], ['LTRIM', 'cmd:' + i, '-10', '-1'], ['EXPIRE', 'cmd:' + i, '86400']]));
       return res.json({ sent: to.length });
     }
     res.json({ ok: true });

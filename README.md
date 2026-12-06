@@ -35,9 +35,9 @@ A satisfying slime ASMR simulator in one HTML file. Open `index.html` in a brows
 A small lock at the very bottom of the page opens a keypad. The code is not in the page: it is the
 `ADMIN_CODE` environment variable on Vercel, checked by `api/admin.js` (8 wrong tries locks it for 15 minutes).
 
-The admin sees who is playing right now, with made-up names like "Mint Jelly 42". Nobody's photo, location or
+The admin sees who is online (at the top) and who played in the last 30 days (offline, with "last seen"), with made-up names like "Mint Jelly 42". Nobody's photo, location or
 real name is ever sent. The admin can send harmless surprises to one player or everyone: slime colour and type,
-add-ons, silly face effects or taking the face photo off, confetti, glow party, slime friend, sounds and stickers.
+add-ons, a photo for their face slime and butter squishy, silly face effects or taking the face photo off, confetti, glow party, slime friend, sounds and stickers.
 
 Setup on Vercel: Storage → Upstash Redis (free) → connect it to this project, then
 Settings → Environment Variables → add `ADMIN_CODE`, then redeploy.
