@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Emma Slime</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
@@ -82,6 +82,29 @@ header .stk-btn{margin-left:auto}
 .pop{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#3b1235;border-radius:99px;padding:8px 20px 8px 8px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px -8px rgba(120,20,80,.5);z-index:30;font:600 15px Fredoka,sans-serif;white-space:nowrap}
 .pop b{display:block;font-size:17px}.pop.show{animation:popin .5s cubic-bezier(.3,1.6,.5,1)}@keyframes popin{0%{transform:translateX(-50%) scale(.3)}100%{transform:translateX(-50%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.pop.show,.flash.go{animation:none}}
+.ic{width:24px;height:24px}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,label,a,.btn,.fig,canvas{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.fig canvas{touch-action:none}
+.spk{position:fixed;right:14px;bottom:14px;z-index:25;width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:var(--acc);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px -8px rgba(120,20,80,.6);padding:0}
+.spk .ic{width:36px;height:36px;pointer-events:none}.spk.off{background:#9b8a99}
+.hand{position:absolute;left:50%;top:46%;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none;transition:opacity .5s;animation:tap 1.4s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(60,20,50,.35))}
+.hand .ic{width:84px;height:84px}.hand.swipe{animation:swipe 1.8s ease-in-out infinite}.hand.circle{animation:circ 2s linear infinite}
+.hint.off~.hand{opacity:0}
+@keyframes tap{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(0,10px) scale(.88)}55%{transform:translate(0,10px) scale(.88)}}
+@keyframes swipe{0%{transform:translate(30px,-70px);opacity:0}15%{opacity:1}75%{transform:translate(30px,60px);opacity:1}100%{transform:translate(30px,60px);opacity:0}}
+@keyframes circ{0%{transform:rotate(0) translateX(60px) rotate(0)}100%{transform:rotate(360deg) translateX(60px) rotate(-360deg)}}
+.pulse{animation:pulse 1s ease-in-out infinite;position:relative;z-index:2}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,79,154,.7)}50%{transform:scale(1.08);box-shadow:0 0 0 10px rgba(255,79,154,0)}}
+.stk{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.sti{background:none;border:0;padding:6px;cursor:pointer;border-radius:16px;color:var(--ink);font:inherit}.sti:hover{background:rgba(255,79,154,.08)}
+.sticker{width:72px;height:72px}.sticker .ic{width:44px;height:44px}
+.sti:not(.got) .lock{position:absolute;font:700 26px Fredoka,sans-serif;color:#b79ab0}
+.sti .sticker{position:relative}
+.stkhead{display:flex;align-items:center;gap:10px;font:600 24px Fredoka,sans-serif}.stkhead .ic{width:40px;height:40px}
+.pop{bottom:96px;padding:10px 22px 10px 10px}.pop .sticker{width:76px;height:76px;animation:spin 1s ease-out}.pop .sticker .ic{width:48px;height:48px}
+@keyframes spin{0%{transform:rotate(-200deg) scale(.2)}100%{transform:rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.hand,.pulse,.pop .sticker{animation:none}}
 </style>
 </head>
 <body>
@@ -92,7 +115,7 @@ header .stk-btn{margin-left:auto}
   <div class="fig"><canvas id="cv" aria-label="Slime tub: press and drag to squish, press harder to sink in"></canvas>
     <div class="meter" aria-hidden="true">Pressure <b><i id="pbar"></i></b><span id="plabel">–</span></div>
     <div class="hint" id="hint">Tap lightly, or hold &amp; press hard to sink in</div>
-    <div class="story" id="story" hidden><div class="sbox"><p id="stxt"></p><div class="sbtns" id="sbtns"></div><div class="sbar" id="sbar" hidden><i id="sfill"></i></div></div></div><div class="flash" id="flash"></div></div>
+    <div class="story" id="story" hidden><div class="hand circle" id="stirHand" hidden></div><div class="sbox"><p id="stxt"></p><div class="sbtns" id="sbtns"></div><div class="sbar" id="sbar" hidden><i id="sfill"></i></div></div></div><div class="flash" id="flash"></div></div>
   <aside>
     <section><div class="row"><button class="btn big2" id="storyBtn" data-ic="bottle">Make a slime</button><button class="btn big2" id="surpBtn" data-ic="gift">Surprise!</button></div></section>
     <section><h2>ASMR slime type</h2><div class="seg" id="textures"></div><p class="desc" id="desc"></p></section>
@@ -120,7 +143,12 @@ header .stk-btn{margin-left:auto}
   <aside>
     <section><h2>Squishy type</h2><div class="seg" id="sqtypes"></div><p class="desc" id="sqdesc"></p></section>
     <section><h2>Butter colour</h2><div class="sw" id="sqcols"></div></section>
-    <section><h2>Wax</h2><div class="row"><button class="btn" id="sqDip">Dip in wax</button></div><div style="margin-top:10px"><small>Wax colour</small><div class="sw sm" id="wxcols" style="margin-top:6px"></div></div></section>
+    <section><h2>Face squishy</h2><div class="row">
+      <label class="btn" for="sqCam" data-ic="camera">Take a selfie</label><input type="file" accept="image/*" capture="user" id="sqCam" hidden>
+      <label class="btn" for="sqPick" data-ic="photo">Choose photo</label><input type="file" accept="image/*" id="sqPick" hidden>
+      <button class="btn" id="sqFaceOff" hidden data-ic="reset">No face</button></div>
+      <small>Your face goes on the butter. The photo stays on your device and is never uploaded.</small></section>
+    <section><h2>Wax</h2><div class="row"><button class="btn" id="sqDip" data-ic="wax">Dip in wax</button></div><div style="margin-top:10px"><small>Wax colour</small><div class="sw sm" id="wxcols" style="margin-top:6px"></div></div></section>
     <section><h2>Play</h2><div class="row"><button class="btn" id="sqWrap">Unwrap</button><button class="btn" id="sqLabel">Label on</button><button class="btn" id="sqReset">New squishy</button></div>
       <small>Squeeze the wrapper for crinkles. Dip it in wax, press hard to crack the shell, then press the pieces again to peel them off.</small></section>
   </aside>
@@ -128,7 +156,7 @@ header .stk-btn{margin-left:auto}
 <main id="toast" hidden>
   <div class="fig"><canvas id="bv" aria-label="Butter board: drag down through the butter to slice it, then spread it on the toast"></canvas>
     <div class="meter" aria-hidden="true">Knife <b><i id="lbar"></i></b><span id="llabel">Empty</span></div>
-    <div class="hint" id="bhint">Drag down through the butter to slice it</div></div>
+    <div class="hint" id="bhint" data-hand="swipe">Drag down through the butter to slice it</div></div>
   <aside>
     <section><h2>Butter type</h2><div class="seg" id="btypes"></div><p class="desc" id="bdesc"></p></section>
     <section><h2>Butter flavour</h2><div class="sw" id="bcols"></div></section>
@@ -139,7 +167,7 @@ header .stk-btn{margin-left:auto}
 </main>
 <main id="sand" hidden>
   <div class="fig"><canvas id="sdv" aria-label="Kinetic sand: drag down through the block to slice it, press a slice to crush it"></canvas>
-    <div class="hint" id="sdhint">Drag down through the sand to slice it</div></div>
+    <div class="hint" id="sdhint" data-hand="swipe">Drag down through the sand to slice it</div></div>
   <aside>
     <section><h2>Sand colours</h2><div class="seg" id="sdcols"></div></section>
     <section><h2>Play</h2><div class="row"><button class="btn" id="sdNew">New block</button><button class="btn" id="sdCrush">Crush slices</button></div>
@@ -157,10 +185,11 @@ header .stk-btn{margin-left:auto}
   </aside>
 </main>
 </div>
-<div class="modal" id="book" hidden><div class="mbox" role="dialog" aria-label="My stickers"><h2>My stickers</h2><div class="stk" id="stk"></div><button class="btn" id="bookClose">Close</button></div></div>
+<div class="modal" id="book" hidden><div class="mbox" role="dialog" aria-label="My stickers"><div class="stkhead"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc94d" stroke="#e8a21a" stroke-width="1" d="M12 2l2.6 6.4L21 9l-5 4.4L17.6 21 12 17.3 6.4 21 8 13.4 3 9l6.4-.6z"/></svg><span id="stkNum"></span></div><small>Tap a sticker to see where to find it.</small><div class="stk" id="stk"></div><button class="btn" id="bookClose">Close</button></div></div>
 <div class="modal" id="viewer" hidden><div class="mbox" role="dialog" aria-label="Saved slime"><img id="vimg" alt="Saved slime picture"><small>Press and hold the picture to save it to your photos.</small>
   <div class="row"><a class="btn" id="vdl" download="emma-slime.jpg">Download</a><button class="btn" id="vdel">Delete</button><button class="btn" id="vclose">Close</button></div></div></div>
 <div class="pop" id="popup" hidden></div>
+<button class="spk" id="spk" aria-label="Sound on or off"></button>
 <script>
 {
 const $=id=>document.getElementById(id),R=Math.random,clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -193,9 +222,16 @@ wobbly:'<path fill="none" stroke="#3cc79a" stroke-width="2.6" stroke-linecap="ro
 crown:'<path fill="#ffc94d" d="M3 18l1.5-10 4.5 4 3-6 3 6 4.5-4L21 18z"/><circle cx="12" cy="6" r="1.5" fill="#ff8fc7"/><rect x="3" y="18" width="18" height="2.5" rx="1" fill="#e8a21a"/>',
 friend:'<path fill="#7fe3c4" d="M4 15c0-5 3-9 8-9s8 4 8 9c0 3-2 5-8 5s-8-2-8-5z"/><circle cx="9.5" cy="12" r="1.6" fill="#3b1235"/><circle cx="14.5" cy="12" r="1.6" fill="#3b1235"/><path fill="none" stroke="#3b1235" stroke-width="1.4" stroke-linecap="round" d="M10 15.5q2 1.6 4 0"/>',
 moon:'<path fill="#b9a2ff" d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z"/><circle cx="18" cy="6" r="1" fill="#ffd36b"/><circle cx="21" cy="10" r=".8" fill="#ffd36b"/>',
+hand:'<path fill="#ffd9c2" stroke="#7a4a6f" stroke-width="1.2" stroke-linejoin="round" d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l.5-1.2a1.5 1.5 0 0 1 2.8.6v.6a1.5 1.5 0 0 1 2.7.9v.7a1.5 1.5 0 0 1 2.5 1.1V16c0 3.5-2.5 6-6 6h-1.5c-2 0-3.3-.8-4.5-2.5L5 15.5a1.6 1.6 0 0 1 2.4-2.1L9 15z"/>',
+spkOn:'<path fill="#fff" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+spkOff:'<path fill="#fff" d="M4 9h4l5-4v14l-5-4H4z"/><path stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/>',
 save:'<rect x="3" y="5" width="18" height="15" rx="3" fill="#ff8fc7"/><circle cx="12" cy="12.5" r="4" fill="#fff"/><path fill="#ff4f9a" d="M12 14.8s-2.5-1.4-2.5-3a1.3 1.3 0 0 1 2.5-.6 1.3 1.3 0 0 1 2.5.6c0 1.6-2.5 3-2.5 3z"/>'};
 const icon=n=>IC[n]?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`:'';
 document.querySelectorAll('[data-ic]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.ic)));
+document.querySelectorAll('.hint').forEach(el=>el.insertAdjacentHTML('afterend',`<div class="hand ${el.dataset.hand||''}">${icon('hand')}</div>`));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchend',e=>{const n=Date.now();if(n-(window._lt||0)<350&&e.target.closest('button,label,a,.fig'))e.preventDefault();window._lt=n},{passive:false});
 const COLORS=[['Bubblegum','#ff8fc7'],['Lavender','#b9a2ff'],['Mint','#7fe3c4'],['Sky','#79c7ff'],['Lemon','#ffe36e'],['Peach','#ffb08a'],['Cherry','#ff4d6d'],['Galaxy','#5a3aa8'],['Milk','#f6f1ec']];
 const TOPS=['#ffffff','#ffd1e6','#fff1a8','#bfe9ff','#d9c8ff','#e8c27a'];
 /* Look + physics + sound profile for each ASMR slime style.
@@ -236,6 +272,7 @@ function syncUI(){
   const n=parseInt(st.color.slice(1),16);rgb=[n>>16&255,n>>8&255,n&255];
   document.documentElement.style.setProperty('--slime',st.color);
   for(const id of['mute','bmute']){$(id).textContent=st.muted?'Muted':'Sound on';$(id).classList.toggle('on',!st.muted)}
+  {const sp=$('spk'),w=st.muted?'off':'on';if(sp.dataset.w!==w){sp.dataset.w=w;sp.innerHTML=icon(st.muted?'spkOff':'spkOn')}}$('spk').classList.toggle('off',st.muted);$('spk').setAttribute('aria-pressed',!st.muted);
   $('vol').value=st.vol;if(master)master.gain.value=st.muted?0:st.vol;
   if(fricF){const f=TEX[st.tex].fric;fricF.type=f[0];fricF.frequency.value=f[1]}
   save();
@@ -248,7 +285,7 @@ $('addons').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
 $('mix').addEventListener('click',()=>{audio();mixIn()});
 $('reset').addEventListener('click',()=>{audio();slimeVis=1;story.on=false;story.pour=0;$('story').hidden=true;parts.length=0;h.fill(0);v.fill(0);icePlay=0;setupType();wobble(6);sfx('squelch',1)});
 $('auto').addEventListener('click',()=>{audio();setAuto(!auto.on)});
-for(const id of['mute','bmute'])$(id).addEventListener('click',()=>{st.muted=!st.muted;audio();syncUI()});
+for(const id of['mute','bmute','spk'])$(id).addEventListener('click',()=>{st.muted=!st.muted;if(!st.muted&&st.vol<.05)st.vol=.8;unlockAudio();syncUI();if(!st.muted)sfx('boing',.6);else if(silentEl)silentEl.pause();save()});
 $('vol').addEventListener('input',e=>{st.vol=+e.target.value;st.muted=false;syncUI()});
 let shift=false;addEventListener('keydown',e=>{if(e.key==='Shift')shift=true});addEventListener('keyup',e=>{if(e.key==='Shift')shift=false});
 
@@ -274,6 +311,16 @@ function blip(t,f,dur,g,up=1.6){
   const o=ac.createOscillator();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*up,t+dur);
   const ga=ac.createGain();env(ga,t,g,.002,dur);o.connect(ga).connect(master);o.start(t);o.stop(t+dur+.02);
 }
+/* keep sound working: resume on every touch, and play silent audio so iPhone's silent switch doesn't mute the game */
+let silentEl=null;
+function unlockAudio(){
+  audio();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!silentEl){try{silentEl=new Audio('data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');silentEl.loop=true;silentEl.setAttribute('playsinline','')}catch(e){silentEl=0}}
+  if(silentEl&&silentEl.paused&&!st.muted)silentEl.play().catch(()=>{});
+}
+addEventListener('pointerdown',unlockAudio,true);addEventListener('touchend',unlockAudio,true);addEventListener('keydown',unlockAudio,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(silentEl)silentEl.pause()}else if(ac)ac.resume().catch(()=>{})});
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 function sfx(kind,k=1){
   if(!ac||st.muted)return;const t=ac.currentTime+.004;
@@ -878,9 +925,12 @@ const qh=new Float32Array(QN),qv=new Float32Array(QN),qbase=new Float32Array(QN)
 function rrPoly(cx,cy,hw,hh,r){const out=[];for(const[sx,sy,a0]of[[1,1,0],[-1,1,Math.PI/2],[-1,-1,Math.PI],[1,-1,Math.PI*1.5]])
   for(let k=0;k<=8;k++){const a=a0+k/8*Math.PI/2;out.push([cx+sx*(hw-r)+Math.cos(a)*r,cy+sy*(hh-r)+Math.sin(a)*r])}return out}
 const qoff=document.createElement('canvas');qoff.width=QW;qoff.height=QH;const qoctx=qoff.getContext('2d'),qimg=qoctx.createImageData(QW,QH),qpx=qimg.data;
+let qFace=null;
 function sqAlbedo(){
   const c=document.createElement('canvas');c.width=QW;c.height=QH;const x=c.getContext('2d');x.fillStyle=st.sqc;x.fillRect(0,0,QW,QH);
-  if(st.lab){x.fillStyle='#2f55b0';x.textAlign='center';x.textBaseline='middle';x.font=`600 ${QH*.3|0}px Fredoka, Arial, sans-serif`;x.fillText('BUTTER',QW*.56,QH*.54);
+  if(qFace){const r=QH*.45;x.save();x.beginPath();x.ellipse(QW/2,QH/2,r*1.02,r,0,0,7);x.clip();x.drawImage(qFace,QW/2-r*1.1,QH/2-r*1.1,r*2.2,r*2.2);
+    x.globalCompositeOperation='multiply';x.globalAlpha=.25;x.fillStyle=st.sqc;x.fillRect(0,0,QW,QH);x.restore();x.strokeStyle=shadeHex(st.sqc,-.25);x.lineWidth=2.5;x.beginPath();x.ellipse(QW/2,QH/2,r*1.02,r,0,0,7);x.stroke()}
+  else if(st.lab){x.fillStyle='#2f55b0';x.textAlign='center';x.textBaseline='middle';x.font=`600 ${QH*.3|0}px Fredoka, Arial, sans-serif`;x.fillText('BUTTER',QW*.56,QH*.54);
     x.font=`700 ${QH*.085|0}px Arial, sans-serif`;x.fillText('SALTED',QW*.62,QH*.3);x.font=`700 ${QH*.1|0}px Arial, sans-serif`;x.fillText('4 OZ',QW*.2,QH*.5);x.font=`700 ${QH*.06|0}px Arial, sans-serif`;x.fillText('NET WT',QW*.2,QH*.62)}
   const d=x.getImageData(0,0,QW,QH).data;for(let i=0;i<QN;i++){qalb[i*3]=d[i*4];qalb[i*3+1]=d[i*4+1];qalb[i*3+2]=d[i*4+2]}
 }
@@ -978,6 +1028,15 @@ function drawQWax(c){
   }
   c.globalAlpha=1;
 }
+function loadSqFace(file){
+  if(!file)return;const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-m)/2,(im.height-m)*.35,m,m,0,0,256,256);URL.revokeObjectURL(url);
+    qFace=c;$('sqFaceOff').hidden=false;sqAlbedo();award('face');$('sqhint').classList.remove('off');sfx('creak',1);setTimeout(()=>sfx('boing',.7),200)};
+  im.onerror=()=>URL.revokeObjectURL(url);im.src=url;
+}
+for(const id of['sqCam','sqPick'])$(id).addEventListener('change',e=>{unlockAudio();loadSqFace(e.target.files[0]);e.target.value=''});
+$('sqFaceOff').addEventListener('click',()=>{qFace=null;$('sqFaceOff').hidden=true;sqAlbedo();sfx('pop',.6)});
 function squishyFrame(dt){
   if(!qBg)return;const t=SQT[st.sqt];let pmax=0,psum=0;
   for(const f of qF.values()){const p=sqTick(f,dt);pmax=Math.max(pmax,p);psum+=p}
@@ -1126,10 +1185,18 @@ function wrapFrame(dt){
 }
 
 /* ================= KIDS FEATURES ================= */
-const STK=[{id:'poke',n:'First squish',ic:'slime'},{id:'hard',n:'Super press',ic:'star'},{id:'wax',n:'Wax cracker',ic:'wax'},{id:'face',n:'Face slime',ic:'camera'},
-  {id:'silly',n:'Silly face',ic:'swirl'},{id:'story',n:'Slime chef',ic:'bottle'},{id:'surprise',n:'Surprise!',ic:'gift'},{id:'friend',n:'Slime friend',ic:'friend'},
-  {id:'glow',n:'Glow party',ic:'moon'},{id:'pop20',n:'Popped 20',ic:'wrap'},{id:'squishy',n:'Butter squish',ic:'butter'},{id:'sand',n:'Sand slicer',ic:'sand'},
-  {id:'toast',n:'Toast maker',ic:'toast'},{id:'tabs',n:'Tried every tab',ic:'sticker'},{id:'save',n:'Saved a slime',ic:'save'}];
+const STK=[{id:'poke',n:'First squish',ic:'slime',tab:'slime',el:'#slime .fig'},{id:'hard',n:'Super press',ic:'star',tab:'slime',el:'#slime .fig'},
+  {id:'wax',n:'Wax cracker',ic:'wax',tab:'slime',el:'[data-a=wax]'},{id:'face',n:'Face slime',ic:'camera',tab:'slime',el:'label[for=faceCam]'},
+  {id:'silly',n:'Silly face',ic:'swirl',tab:'slime',el:'label[for=faceCam]'},{id:'story',n:'Slime chef',ic:'bottle',tab:'slime',el:'#storyBtn'},
+  {id:'surprise',n:'Surprise!',ic:'gift',tab:'slime',el:'#surpBtn'},{id:'friend',n:'Slime friend',ic:'friend',tab:'slime',el:'#friendBtn'},
+  {id:'glow',n:'Glow party',ic:'moon',tab:'slime',el:'#glowBtn'},{id:'pop20',n:'Popped 20',ic:'wrap',tab:'wrap',el:'#wrap .fig'},
+  {id:'squishy',n:'Butter squish',ic:'butter',tab:'squishy',el:'#squishy .fig'},{id:'sand',n:'Sand slicer',ic:'sand',tab:'sand',el:'#sand .fig'},
+  {id:'toast',n:'Toast maker',ic:'toast',tab:'toast',el:'#toast .fig'},{id:'tabs',n:'Tried every tab',ic:'sticker',tab:'',el:'.tabs div'},
+  {id:'save',n:'Saved a slime',ic:'save',tab:'slime',el:'#saveBtn'}];
+function showMe(s){
+  $('book').hidden=true;if(s.tab){try{history.replaceState(null,'','#'+s.tab)}catch(_){}route(s.tab)}sfx('boing',.7);
+  setTimeout(()=>{const el=document.querySelector(s.el);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),4500)},120);
+}
 if(!st.stk||typeof st.stk!=='object')st.stk={};if(!st.vis||typeof st.vis!=='object')st.vis={};
 function award(id){
   if(st.stk[id])return;const s=STK.find(x=>x.id===id);if(!s)return;st.stk[id]=1;save();
@@ -1137,8 +1204,9 @@ function award(id){
   el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(award.t);award.t=setTimeout(()=>{el.hidden=true},2800);
   sfx('yay',.8);updStk();
 }
-function updStk(){$('stkCount').textContent=STK.filter(s=>st.stk[s.id]).length+'/'+STK.length;
-  $('stk').innerHTML=STK.map(s=>`<div class="sti${st.stk[s.id]?' got':''}"><span class="sticker">${icon(s.ic)}</span><small>${s.n}</small></div>`).join('')}
+function updStk(){const n=STK.filter(s=>st.stk[s.id]).length;$('stkCount').textContent=n+'/'+STK.length;$('stkNum').textContent=n+' / '+STK.length;
+  $('stk').innerHTML=STK.map((s,i)=>`<button class="sti${st.stk[s.id]?' got':''}" data-si="${i}" aria-label="${s.n}"><span class="sticker">${icon(s.ic)}${st.stk[s.id]?'':'<span class="lock">?</span>'}</span><small>${s.n}</small></button>`).join('')}
+$('stk').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(b)showMe(STK[+b.dataset.si])});
 $('stkBtn').addEventListener('click',()=>{audio();updStk();$('book').hidden=false});
 $('bookClose').addEventListener('click',()=>{$('book').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('book').hidden=true;$('viewer').hidden=true}});
@@ -1225,6 +1293,8 @@ function storyUI(){
     :s==='color'?BIG_COLS.map(c=>`<button class="big dot" data-sa="col" data-c="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')+(story.cols.length?`<button class="big" data-sa="next" aria-label="Next">${icon('next')}</button>`:'')
     :s==='glitter'?`<button class="big" data-sa="glit" aria-label="Glitter">${icon('glitter')}</button><button class="big" data-sa="next" aria-label="Next">${icon('next')}</button>`
     :s==='yay'?`<button class="big" data-sa="done" aria-label="Play">${icon('star')}</button>`:'';
+  b.querySelectorAll('[data-sa=glue],[data-sa=next],[data-sa=done]').forEach(x=>x.classList.add('pulse'));if(s==='color'&&!story.cols.length)b.querySelectorAll('.dot').forEach(x=>x.classList.add('pulse'));
+  $('stirHand').hidden=s!=='stir';
 }
 function startStory(){
   audio();if(auto.on)setAuto(false);Object.assign(story,{on:true,step:'glue',cols:[],stir:0,pour:0,fade:0});parts.length=0;h.fill(0);v.fill(0);slimeVis=0;
