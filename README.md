@@ -29,3 +29,15 @@ A satisfying slime ASMR simulator in one HTML file. Open `index.html` in a brows
 - **Stickers**: 15 stickers to earn across all tabs, kept in a sticker book
 - **My slimes**: save pictures of creations (press and hold to save to photos)
 - Picture icons on the buttons so kids who can't read yet can play
+
+## Admin panel (online)
+
+A small lock at the very bottom of the page opens a keypad. The code is not in the page: it is the
+`ADMIN_CODE` environment variable on Vercel, checked by `api/admin.js` (8 wrong tries locks it for 15 minutes).
+
+The admin sees who is playing right now, with made-up names like "Mint Jelly 42". Nobody's photo, location or
+real name is ever sent. The admin can send harmless surprises to one player or everyone: slime colour and type,
+add-ons, silly face effects or taking the face photo off, confetti, glow party, slime friend, sounds and stickers.
+
+Setup on Vercel: Storage → Upstash Redis (free) → connect it to this project, then
+Settings → Environment Variables → add `ADMIN_CODE`, then redeploy.
