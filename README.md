@@ -37,7 +37,7 @@ A small lock at the very bottom of the page opens a keypad. The code is not in t
 
 The admin sees who is online (at the top) and who played in the last 30 days (offline, with "last seen"), with made-up names like "Mint Jelly 42". Nobody's photo, location or
 real name is ever sent. The admin can send harmless surprises to one player or everyone: slime colour and type,
-add-ons, a photo for their face slime and butter squishy, silly face effects or taking the face photo off, confetti, glow party, slime friend, sounds and stickers.
+add-ons, a photo for their face slime and butter squishy, silly face effects or taking the face photo off, a photo that pops up on their screen for 1 second, confetti, glow party, slime friend, sounds and stickers.
 
 Setup on Vercel: Storage → Upstash Redis (free) → connect it to this project, then
 Settings → Environment Variables → add `ADMIN_CODE`, then redeploy.

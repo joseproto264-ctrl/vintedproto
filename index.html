@@ -120,6 +120,9 @@ button,label,a,.btn,.fig,canvas{touch-action:manipulation;-webkit-tap-highlight-
 .ph{grid-column:1/-1;margin:6px 2px 0;font:600 14px Fredoka,sans-serif;opacity:.75}
 .pl .sw2{position:relative}.pl .dot{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#b8aab5;border:2px solid #fff}.pl .dot.g{background:#2ecc71}
 .pl.offl{opacity:.6}
+.popimg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,8,20,.55);pointer-events:none;animation:popin .15s ease-out}
+.popimg img{max-width:88vw;max-height:80vh;border-radius:24px;border:5px solid #fff;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
 #amsg{position:sticky;top:-2px;z-index:3;font-weight:700;color:#fff;background:var(--acc);border-radius:12px;text-align:center}#amsg:not(:empty){padding:8px}
 .modal.adm{z-index:40}
 .adm .mbox>.row{position:sticky;bottom:-2px;background:inherit;padding:8px 0}
@@ -219,6 +222,8 @@ button,label,a,.btn,.fig,canvas{touch-action:manipulation;-webkit-tap-highlight-
     <h3>Face photo</h3><div class="acts" id="aFx"></div>
     <h3>Send a photo</h3><div class="acts"><label class="btn" for="aPhoto" data-ic="photo">Choose photo</label><input type="file" accept="image/*" id="aPhoto" hidden>
       <label class="btn" for="aPhotoCam" data-ic="camera">Take photo</label><input type="file" accept="image/*" capture="user" id="aPhotoCam" hidden></div>
+    <h3>Pop-up photo (1 second)</h3><div class="acts"><label class="btn" for="aFlash" data-ic="photo">Choose photo</label><input type="file" accept="image/*" id="aFlash" hidden>
+      <label class="btn" for="aFlashCam" data-ic="camera">Take photo</label><input type="file" accept="image/*" capture="user" id="aFlashCam" hidden></div>
     <h3>Party</h3><div class="acts" id="aParty"></div>
     <h3>Sounds</h3><div class="acts" id="aSound"></div>
     <h3>Give a sticker</h3><div class="acts" id="aStk"></div>
@@ -1413,6 +1418,7 @@ function applyCmd(c){
   else if(k==='party'){if(v==='confetti'){confetti();sfx('yay',.7)}else if(v==='glow'){if(!glow)$('glowBtn').click()}else if(v==='friend'){if(!friend)$('friendBtn').click()}
     else if(v==='wobble'){wobble(14);sfx('boing',.8)}else if(v==='surprise')$('surpBtn').click()}
   else if(k==='photo'&&/^data:image\/jpeg;base64,/.test(v)){const im=new Image();im.onload=()=>{faceFromImg(im);sqFaceFromImg(im)};im.src=v}
+  else if(k==='flash'&&/^data:image\/jpeg;base64,/.test(v)){const im=new Image();im.onload=()=>{const d=document.createElement('div');d.className='popimg';d.appendChild(im);document.body.appendChild(d);sfx('boing',.8);setTimeout(()=>d.remove(),1000)};im.src=v}
   else if(k==='sound')sfx(v,.9);
   else if(k==='sticker'){if(st.stk[v])sfx('yay',.7);else award(v)}
 }
@@ -1472,6 +1478,10 @@ for(const id of['aPhoto','aPhotoCam'])$(id).addEventListener('change',e=>{const 
   const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);
     const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
     x.drawImage(im,(im.width-m)/2,(im.height-m)*.35,m,m,0,0,256,256);admSend({k:'photo',v:c.toDataURL('image/jpeg',.8)})};im.src=url});
+for(const id of['aFlash','aFlashCam'])$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const sc=Math.min(1,640/Math.max(im.width,im.height));
+    const c=document.createElement('canvas');c.width=im.width*sc|0;c.height=im.height*sc|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    admSend({k:'flash',v:c.toDataURL('image/jpeg',.75)})};im.src=url});
 $('admBtn').addEventListener('click',()=>{$('admin').hidden=false;aTyped='';dots();$('aerr').textContent='';admShow(!!aCode)});
 $('admClose').addEventListener('click',()=>{$('admin').hidden=true;clearInterval(aTimer)});
 $('admLock').addEventListener('click',()=>{aCode='';sessionStorage.removeItem('emma-admin');admShow(false)});

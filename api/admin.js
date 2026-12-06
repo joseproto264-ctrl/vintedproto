@@ -8,6 +8,7 @@ const OK = {
   party: ['confetti', 'glow', 'friend', 'wobble', 'surprise'],
   sound: ['boing', 'giggle', 'squelch', 'yay', 'oof', 'wee', 'pop'],
   photo: { test: v => typeof v === 'string' && v.length < 80000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) },
+  flash: { test: v => typeof v === 'string' && v.length < 200000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) },
   sticker: ['poke', 'hard', 'wax', 'face', 'silly', 'story', 'surprise', 'friend', 'glow', 'pop20', 'squishy', 'sand', 'toast', 'tabs', 'save'],
 };
 module.exports = async (req, res) => {
